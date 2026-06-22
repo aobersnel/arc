@@ -1,0 +1,61 @@
+// why: Define the core roles for user authorization in our service stack.
+pub enum Role {
+    Admin
+    Member
+    Guest
+}
+
+// why: Represent a user account within the system.
+// doc: Users are value types and are copied when retrieved.
+// invariant: self.id > 0
+pub struct User {
+    id: i32
+    username: string
+    role: Role
+}
+
+// why: Represent an active authentication session.
+// doc: Session keys are checked by the AuthService.
+// invariant: self.token.len() == 32
+pub struct Session {
+    token: string
+    user_id: i32
+    expires_at: i64
+}
+
+// why: Manage user persistence and lifecycles in the stack database.
+// doc: The database is a heap-allocated class with unique ownership of its users.
+pub class UserDatabase {
+    users: [User]
+}
+
+// why: Establishes the ownership graph between UserDatabase and User records.
+// doc: The compiler automatically generates insertion, deletion, and cleanup logic.
+relation ArrayList UserDatabase:users owns [User:db]
+
+// why: Decouple user lookup operations for easier mockability.
+// fake: "tests/mock_db.ly"
+pub interface Database {
+    func get_user(self, id: i32) -> User?
+    func save_user(self, user: User) -> bool
+}
+
+// why: Provide session verification and credential validation services.
+// source: "pkg/auth/auth_service.ly"
+pub class AuthService {
+    db: UserDatabase
+    sessions: [Session]
+
+    func create_session(self, user_id: i32) -> Session?
+    func validate_token(self, token: string) -> bool
+}
+
+// why: The primary entry point for external clients of our software stack.
+// doc: Chains API requests to AuthService and UserDatabase.
+// source: "pkg/api/handler.ly"
+pub class APIHandler {
+    auth: AuthService
+    db: UserDatabase
+
+    func handle_request(self, token: string, path: string) -> string
+}

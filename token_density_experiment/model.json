@@ -1,0 +1,39 @@
+{
+  "package_name": "IngestionPipeline",
+  "actions": {
+    "ingest": {
+      "inputs": [],
+      "outputs": [
+        "data_raw"
+      ]
+    },
+    "validate": {
+      "inputs": [
+        "data_raw"
+      ],
+      "outputs": [
+        "data_validated"
+      ]
+    },
+    "store": {
+      "inputs": [
+        "data_validated"
+      ],
+      "outputs": []
+    }
+  },
+  "flows": [
+    {
+      "from_node": "ingest",
+      "from_port": "data_raw",
+      "to_node": "validate",
+      "to_port": "data_raw"
+    },
+    {
+      "from_node": "validate",
+      "from_port": "data_validated",
+      "to_node": "store",
+      "to_port": "data_validated"
+    }
+  ]
+}
